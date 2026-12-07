@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Construction schedule · Calendario de obra · 3 Homes</title>
+<meta name="description" content="Private link: schedule, photos and status per house. Link privado: calendario, fotos y semáforo por casa.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3 Homes">
+<meta property="og:title" content="3 Homes · Construction schedule / Calendario de obra">
+<meta property="og:description" content="Private link: schedule, photos and status per house. Link privado: calendario, fotos y semáforo por casa.">
+<meta property="og:url" content="https://fractal-arquitectos.github.io/3homes/obra/">
+<meta property="og:image" content="https://fractal-arquitectos.github.io/3homes/obra/vista.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3 Homes · Construction schedule / Calendario de obra">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2447D8">
+<!--
+  Página de acceso (cascarón) del calendario de obra · v1 (07/12/2026).
+  Igual que tablero-proveedores, pero con título, vista previa e idioma propios: así el link compartido dice
+  "Calendario de obra" y no "tablero-proveedores". No contiene datos ni la clave: la clave va en el link (después de #)
+  y la página se pide en cada apertura al web app de Apps Script, sin cookies, para que no intervenga la sesión de
+  Google del navegador (con varias cuentas abiertas el link directo del web app falla).
+  Modo prueba: ?prueba=1 antes del #. Si cambia la URL del web app, actualizar WEBAPP aquí y en tablero-proveedores.
+  Copia de referencia: repositorio tz-sincronizar, paginas/3homes/obra/index.html.
+-->
+<style>
+  html,body{height:100%}
+  body{margin:0;background:#F2F4F9;color:#0E1A2B;font:15px/1.5 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;display:grid;place-items:center}
+  .caja{max-width:26em;padding:24px;text-align:center}
+  .aro{width:44px;height:44px;margin:0 auto 16px;border-radius:50%;border:5px solid #E1E6F0;border-top-color:#2447D8;animation:g 0.9s linear infinite}
+  .aro.alto{animation:none;border-color:#E1E6F0}
+  h1{font-size:18px;margin:0 0 6px}
+  p{margin:0;color:#5A677B}
+  button{margin-top:16px;font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 16px;background:#2447D8;color:#fff;cursor:pointer}
+  @keyframes g{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.aro{animation:none}}
+</style>
+</head>
+<body>
+<div class="caja" role="status" aria-live="polite">
+  <div class="aro" id="aro"></div>
+  <h1 id="titulo">Loading</h1>
+  <p id="texto">It takes a few seconds.</p>
+  <button id="otra" type="button" hidden>Try again</button>
+</div>
+<script>
+(function () {
+  var WEBAPP = 'https://script.google.com/macros/s/AKfycbzXFw__eok1atr3LKUgcpr-hFF0YW7ZjI0flx901G3PMcIQiRtupBJk__mk8ZlFVChxmQ/exec';
+  var clave = (location.hash.replace(/^#/, '') || new URLSearchParams(location.search).get('p') || '').trim();
+  var es = /^es\b/i.test(navigator.language || '');
+  var TX = es ? {
+    cargando: 'Cargando', tarda: 'Tarda unos segundos.', otra: 'Volver a intentar',
+    incompleto: ['Este link está incompleto', 'Le falta la clave del final. Pide el link completo a Francisco.'],
+    invalido: ['Link no válido', 'Pide el link correcto a Francisco.'],
+    sinTablero: ['Todavía no está generado', 'Se arma solo en la siguiente sincronización. Vuelve a intentar en unos minutos.'],
+    error: ['No se pudo cargar', 'Revisa tu conexión a internet y vuelve a intentar.']
+  } : {
+    cargando: 'Loading', tarda: 'It takes a few seconds.', otra: 'Try again',
+    incompleto: ['This link is incomplete', 'The key at the end is missing. Ask Francisco for the full link.'],
+    invalido: ['Invalid link', 'Ask Francisco for the correct link.'],
+    sinTablero: ['Not generated yet', 'It is built in the next sync. Try again in a few minutes.'],
+    error: ['Could not load', 'Check your internet connection and try again.']
+  };
+  document.documentElement.lang = es ? 'es' : 'en';
+  document.getElementById('otra').textContent = TX.otra;
+  function aviso(m, reintentar) {
+    document.getElementById('aro').className = 'aro alto';
+    document.getElementById('titulo').textContent = m[0];
+    document.getElementById('texto').textContent = m[1];
+    document.getElementById('otra').hidden = !reintentar;
+  }
+  function cargar() {
+    if (!clave) { aviso(TX.incompleto, false); return; }
+    document.getElementById('aro').className = 'aro';
+    document.getElementById('titulo').textContent = TX.cargando;
+    document.getElementById('texto').textContent = TX.tarda;
+    document.getElementById('otra').hidden = true;
+    fetch(WEBAPP + '?f=txt&p=' + encodeURIComponent(clave), { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (t) {
+        if (t.indexOf('TZ_LINK_NO_VALIDO') === 0) { aviso(TX.invalido, false); return; }
+        if (t.indexOf('TZ_SIN_TABLERO') === 0) { aviso(TX.sinTablero, true); return; }
+        if (t.indexOf('<!doctype html') !== 0 && t.indexOf('<!DOCTYPE html') !== 0) throw new Error('respuesta inesperada');
+        document.open(); document.write(t); document.close();
+      })
+      .catch(function () { aviso(TX.error, true); });
+  }
+  document.getElementById('otra').onclick = cargar;
+  cargar();
+})();
+</script>
+</body>
+</html>
