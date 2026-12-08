@@ -12,6 +12,7 @@ contenido al web app de Apps Script con la clave que va en el link, después del
 | `facturas/` | `https://fractal-arquitectos.github.io/3homes/facturas/#<clave>` | Captura de facturas (reemplaza al formulario de Tally) |
 | `casas/` | `https://fractal-arquitectos.github.io/3homes/casas/#<clave>` | Alta, actualización y baja de casas (reemplaza al formulario de Tally) |
 | `lien/` | `https://fractal-arquitectos.github.io/3homes/lien/#<clave>` | Captura de lien releases (reemplaza al formulario de Tally) |
+| `acabados/` | `https://fractal-arquitectos.github.io/3homes/acabados/#<clave>` | Acabados de cada casa: elegir y definir con selectores (editar o solo lectura, según la clave) |
 
 - Sin modo prueba en consulta, autorización, pagos, facturas, casas y lien (08/12/2026): todo lo que se guarda es real. El calendario de obra conserva su `?prueba=1`.
 - Cada carpeta tiene su propio título y vista previa (`og:*` y `vista.png`), que es lo que se ve al compartir el link.
