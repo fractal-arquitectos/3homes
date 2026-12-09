@@ -26,6 +26,8 @@
   qué página entrega; este cascarón solo cambia el título, la vista previa y el texto de carga.
   Una clave por persona (Benjamín, Francisco) y una de solo lectura. Sin modo prueba: todo lo que se guarda es real.
   Si cambia la URL del web app, actualizar WEBAPP en todos los cascarones.
+  v2 (09/12/2026): pide los datos (?f=json) al mismo tiempo que la página y los deja en window.__acaJson; la página los usa
+  al abrir (una vuelta menos). Si no llegan, la página los vuelve a pedir.
   Copia de referencia: repositorio tz-sincronizar, paginas/3homes/acabados/index.html.
 -->
 <style>
@@ -64,6 +66,9 @@
     document.getElementById('titulo').textContent = 'Cargando los acabados';
     document.getElementById('texto').textContent = 'Tarda unos segundos.';
     document.getElementById('otra').hidden = true;
+    window.__acaJson = fetch(WEBAPP + '?f=json&p=' + encodeURIComponent(clave), { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    window.__acaJson.catch(function () { /* la página los vuelve a pedir */ });
     fetch(WEBAPP + '?f=txt&p=' + encodeURIComponent(clave), { credentials: 'omit', cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
       .then(function (t) {
