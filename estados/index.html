@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Estados de cuenta · 3 Homes</title>
+<meta name="description" content="Link privado: estados de cuenta de los proveedores, por casa y en total.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3 Homes">
+<meta property="og:title" content="3 Homes · Estados de cuenta">
+<meta property="og:description" content="Link privado: estados de cuenta de los proveedores, por casa y en total.">
+<meta property="og:url" content="https://fractal-arquitectos.github.io/3homes/estados/">
+<meta property="og:image" content="https://fractal-arquitectos.github.io/3homes/estados/vista.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3 Homes · Estados de cuenta">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2447D8">
+<!--
+  Página de acceso (cascarón) · Estados de cuenta · v1 (09/12/2026). Estados de cuenta de proveedores por casa y en total (solo consulta).
+  Igual que tablero-proveedores, pero con título y vista previa propios: así el link compartido dice
+  "Estados de cuenta" y no "tablero-proveedores". No contiene datos ni la clave: la clave va en el link (después de #)
+  y la página se pide en cada apertura al web app de Apps Script, sin cookies, para que no intervenga la sesión de
+  Google del navegador (con varias cuentas abiertas el link directo del web app falla). El web app decide por la clave
+  qué página entrega; este cascarón solo cambia el título, la vista previa y el texto de carga.
+  Sin modo prueba: todo lo que se guarda es real. Si cambia la URL del web app, actualizar WEBAPP en todos los cascarones.
+  Copia de referencia: repositorio tz-sincronizar, paginas/3homes/estados/index.html.
+-->
+<style>
+  html,body{height:100%}
+  body{margin:0;background:#F2F4F9;color:#0E1A2B;font:15px/1.5 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;display:grid;place-items:center}
+  .caja{max-width:26em;padding:24px;text-align:center}
+  .aro{width:44px;height:44px;margin:0 auto 16px;border-radius:50%;border:5px solid #E1E6F0;border-top-color:#2447D8;animation:g 0.9s linear infinite}
+  .aro.alto{animation:none;border-color:#E1E6F0}
+  h1{font-size:18px;margin:0 0 6px}
+  p{margin:0;color:#5A677B}
+  button{margin-top:16px;font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 16px;background:#2447D8;color:#fff;cursor:pointer}
+  @keyframes g{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.aro{animation:none}}
+</style>
+</head>
+<body>
+<div class="caja" role="status" aria-live="polite">
+  <div class="aro" id="aro"></div>
+  <h1 id="titulo">Cargando estados de cuenta</h1>
+  <p id="texto">Tarda unos segundos.</p>
+  <button id="otra" type="button" hidden>Volver a intentar</button>
+</div>
+<script>
+(function () {
+  var WEBAPP = 'https://script.google.com/macros/s/AKfycbzXFw__eok1atr3LKUgcpr-hFF0YW7ZjI0flx901G3PMcIQiRtupBJk__mk8ZlFVChxmQ/exec';
+  var clave = (location.hash.replace(/^#/, '') || new URLSearchParams(location.search).get('p') || '').trim();
+  function aviso(titulo, texto, reintentar) {
+    document.getElementById('aro').className = 'aro alto';
+    document.getElementById('titulo').textContent = titulo;
+    document.getElementById('texto').textContent = texto;
+    document.getElementById('otra').hidden = !reintentar;
+  }
+  function cargar() {
+    if (!clave) { aviso('Este link está incompleto', 'Le falta la clave del final. Pide el link completo a Francisco.', false); return; }
+    document.getElementById('aro').className = 'aro';
+    document.getElementById('titulo').textContent = 'Cargando estados de cuenta';
+    document.getElementById('texto').textContent = 'Tarda unos segundos.';
+    document.getElementById('otra').hidden = true;
+    fetch(WEBAPP + '?f=txt&p=' + encodeURIComponent(clave), { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (t) {
+        if (t.indexOf('TZ_LINK_NO_VALIDO') === 0) { aviso('Link no válido', 'Pide el link correcto a Francisco.', false); return; }
+        if (t.indexOf('TZ_SIN_TABLERO') === 0) { aviso('Todavía no está generado', 'Se arma solo en la siguiente sincronización. Vuelve a intentar en unos minutos.', true); return; }
+        if (t.indexOf('<!doctype html') !== 0 && t.indexOf('<!DOCTYPE html') !== 0) throw new Error('respuesta inesperada');
+        document.open(); document.write(t); document.close();
+      })
+      .catch(function () { aviso('No se pudo cargar', 'Revisa tu conexión a internet y vuelve a intentar.', true); });
+  }
+  document.getElementById('otra').onclick = cargar;
+  cargar();
+})();
+</script>
+</body>
+</html>

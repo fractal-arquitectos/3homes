@@ -13,8 +13,10 @@ contenido al web app de Apps Script con la clave que va en el link, después del
 | `casas/` | `https://fractal-arquitectos.github.io/3homes/casas/#<clave>` | Alta, actualización y baja de casas (reemplaza al formulario de Tally) |
 | `lien/` | `https://fractal-arquitectos.github.io/3homes/lien/#<clave>` | Captura de lien releases (reemplaza al formulario de Tally) |
 | `acabados/` | `https://fractal-arquitectos.github.io/3homes/acabados/#<clave>` | Acabados de cada casa: elegir y definir con selectores (editar o solo lectura, según la clave) |
+| `proveedores/` | `https://fractal-arquitectos.github.io/3homes/proveedores/#<clave>` | Proveedores: qué le falta a cada uno, alta y actualización (reemplaza al formulario de Tally) |
+| `estados/` | `https://fractal-arquitectos.github.io/3homes/estados/#<clave>` | Estados de cuenta de proveedores por casa y totales (solo consulta) |
 
-- Sin modo prueba en consulta, autorización, pagos, facturas, casas y lien (08/12/2026): todo lo que se guarda es real. El calendario de obra conserva su `?prueba=1`.
+- Sin modo prueba en consulta, autorización, pagos, facturas, casas, lien (08/12/2026) y proveedores (09/12/2026): todo lo que se guarda es real. El calendario de obra conserva su `?prueba=1`.
 - Cada carpeta tiene su propio título y vista previa (`og:*` y `vista.png`), que es lo que se ve al compartir el link.
 - El web app decide por la clave qué página entrega; la carpeta solo cambia el título, la vista previa y el texto de carga.
   Los links viejos (`tablero-proveedores/#<clave>`) siguen abriendo con las mismas claves.
